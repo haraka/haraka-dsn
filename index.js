@@ -1,7 +1,7 @@
 import { sanitize } from '@haraka/utils'
 
 /** @typedef {string | string[]} Msg reply text; an array makes a multi-line reply */
-/** @typedef {number | string} Code SMTP reply code; ignored unless it starts with 2, 4 or 5 and two digits */
+/** @typedef {number | string} Code SMTP reply code; ignored unless it's three digits starting with 2, 4 or 5 */
 
 // Enhanced Status Codes, see RFCs in README#References
 const enum_status_codes = [
@@ -107,8 +107,9 @@ class DSN {
    */
   constructor (code, msg, def, subject, detail) {
     /** @type {Code} */
-    this.code = (/^[245]\d{2}/.exec(code)) ? code : def || 450;
-    this.msg = msg;
+    this.code = (/^[245]\d{2}$/.exec(code)) ? code : def || 450;
+    // an empty reply would leave the client waiting
+    this.msg = Array.isArray(msg) && !msg.length ? undefined : msg;
     this.cls = parseInt(String(this.code)[0]);
     this.sub = subject || 0;
     this.det = detail || 0;

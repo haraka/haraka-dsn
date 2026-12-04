@@ -9,6 +9,16 @@ describe('@haraka/dsn', () => {
     assert.ok(DSN)
   })
 
+  it('ignores a reply code longer than three digits', () => {
+    assert.equal(DSN.create('5501', 'x').code, 450)
+    assert.equal(DSN.create(5501, 'x', 1, 1).toString(), '4.1.1 x')
+  })
+
+  it('treats an empty message array as no message', () => {
+    assert.equal(DSN.create(550, [], 1, 1).toString(), '5.1.1 Bad destination mailbox address')
+    assert.equal(DSN.no_such_user([]).toString(), '5.1.1 Bad destination mailbox address')
+  })
+
   it('create, only code', () => {
     // DSN.create returns a class instance; spread to a plain object so
     // strict deepEqual (prototype-sensitive) compares fields only.
