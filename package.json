@@ -1,28 +1,38 @@
 {
-  "name": "haraka-dsn",
-  "version": "1.2.1",
+  "name": "@haraka/dsn",
+  "version": "2.0.0",
   "description": "Haraka DSN",
-  "engines": {
-    "node": ">= v14.0.0"
+  "main": "./index.js",
+  "type": "module",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
   },
-  "main": "index.js",
   "files": [
     "CHANGELOG.md",
-    "LICENSE"
+    "index.js",
+    "types"
   ],
   "scripts": {
     "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
     "format": "npm run prettier:fix && npm run lint:fix",
-    "lint": "npx eslint *.js test",
-    "lint:fix": "npx eslint *.js test --fix",
+    "lint": "eslint *.js test",
+    "lint:fix": "eslint *.js test --fix",
     "prettier": "npx prettier . --check",
     "prettier:fix": "npx prettier . --write --log-level=warn",
     "qlty": "qlty smells --all",
-    "test": "node --test",
-    "test:coverage": "node --test --experimental-test-coverage",
-    "test:coverage:lcov": "mkdir -p coverage && node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info",
+    "test": "npm run test:types && node --test test/*.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"index.js\" test/*.js",
+    "test:coverage:lcov": "mkdir -p coverage && node --test --experimental-test-coverage --test-coverage-include=\"index.js\" --test-reporter=lcov --test-reporter-destination=coverage/lcov.info test/*.js",
     "versions": "npx npm-dep-mgr check",
-    "versions:fix": "npx npm-dep-mgr update"
+    "versions:fix": "npx npm-dep-mgr update",
+    "test:types": "npm run types && tsc -p test/types",
+    "types": "tsc -p tsconfig.json",
+    "prepack": "npm run types"
   },
   "repository": {
     "type": "git",
@@ -39,15 +49,22 @@
   },
   "homepage": "https://github.com/haraka/haraka-dsn#readme",
   "devDependencies": {
-    "@haraka/eslint-config": "^3.0.0",
-    "haraka-constants": "^1.0.8"
+    "@haraka/eslint-config": "^3.0.1",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
   },
   "dependencies": {
-    "haraka-utils": "^2.2.0"
+    "@haraka/utils": "^3.0.1"
   },
   "prettier": {
     "printWidth": 90,
     "singleQuote": true,
     "semi": false
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
