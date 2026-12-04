@@ -26,7 +26,8 @@ describe('@haraka/dsn', () => {
 
   it('treats an empty message array as no message', () => {
     assert.equal(DSN.create(550, [], 1, 1).toString(), '5.1.1 Bad destination mailbox address')
-    assert.equal(DSN.no_such_user([]).toString(), '5.1.1 Bad destination mailbox address')
+    assert.equal(DSN.no_such_user([]).toString(), '5.1.1 No such user')
+    assert.equal(DSN.relaying_denied([]).toString(), '5.7.1 Relaying denied')
   })
 
   it('create, only code', () => {

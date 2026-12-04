@@ -104,6 +104,10 @@ const enum_status_codes = [
   ]
 ];
 
+// an empty reply would leave the client waiting
+/** @param {Msg} [msg] */
+const text = (msg) => (Array.isArray(msg) && !msg.length ? undefined : msg)
+
 class DSN {
   /**
    * @param {Code | null} [code]
@@ -115,8 +119,7 @@ class DSN {
   constructor (code, msg, def, subject, detail) {
     /** @type {Code} */
     this.code = (/^[245]\d{2}$/.exec(code)) ? code : def || 450;
-    // an empty reply would leave the client waiting
-    this.msg = Array.isArray(msg) && !msg.length ? undefined : msg;
+    this.msg = text(msg);
     this.cls = parseInt(String(this.code)[0]);
     this.sub = subject || 0;
     this.det = detail || 0;
@@ -158,7 +161,7 @@ class DSN {
   /** @param {Msg} [msg] @param {Code} [code] */
   static addr_bad_dest_mbox (msg, code) {           return new DSN(code, msg, 550, 1, 1); }
   /** @param {Msg} [msg] @param {Code} [code] */
-  static no_such_user (msg, code) {                 return new DSN(code, msg || 'No such user', 550, 1, 1); }
+  static no_such_user (msg, code) {                 return new DSN(code, text(msg) || 'No such user', 550, 1, 1); }
   /** @param {Msg} [msg] @param {Code} [code] */
   static addr_bad_dest_system (msg, code) {         return new DSN(code, msg, 550, 1, 2); }
   /** @param {Msg} [msg] @param {Code} [code] */
@@ -210,7 +213,7 @@ class DSN {
   /** @param {Msg} [msg] @param {Code} [code] */
   static net_directory_server_failed (msg, code) {  return new DSN(code, msg, 450, 4, 3); }
   /** @param {Msg} [msg] @param {Code} [code] */
-  static temp_resolver_failed (msg, code) {         return new DSN(code, msg || 'Temporary address resolution failure', 450, 4, 3); }
+  static temp_resolver_failed (msg, code) {         return new DSN(code, text(msg) || 'Temporary address resolution failure', 450, 4, 3); }
   /** @param {Msg} [msg] @param {Code} [code] */
   static net_unable_to_route (msg, code) {          return new DSN(code, msg, 550, 4, 4); }
   /** @param {Msg} [msg] @param {Code} [code] */
@@ -218,7 +221,7 @@ class DSN {
   /** @param {Msg} [msg] @param {Code} [code] */
   static net_routing_loop (msg, code) {             return new DSN(code, msg, 550, 4, 6); }
   /** @param {Msg} [msg] @param {Code} [code] */
-  static too_many_hops (msg, code) {                return new DSN(code, msg || 'Too many hops', 550, 4, 6); }
+  static too_many_hops (msg, code) {                return new DSN(code, text(msg) || 'Too many hops', 550, 4, 6); }
   /** @param {Msg} [msg] @param {Code} [code] */
   static net_delivery_time_expired (msg, code) {    return new DSN(code, msg, 550, 4, 7); }
 
@@ -252,13 +255,13 @@ class DSN {
 
   // sec_*
   /** @param {Msg} [msg] @param {Code} [code] */
-  static sec_unspecified (msg, code) {              return new DSN(code, msg || 'Other or undefined security status', 450, 7, 0); }
+  static sec_unspecified (msg, code) {              return new DSN(code, text(msg) || 'Other or undefined security status', 450, 7, 0); }
   /** @param {Msg} [msg] @param {Code} [code] */
   static sec_unauthorized (msg, code) {             return new DSN(code, msg, 550, 7, 1); }
   /** @param {Msg} [msg] @param {Code} [code] */
-  static bad_sender_ip (msg, code) {                return new DSN(code, msg || 'Bad sender IP', 550, 7, 1); }
+  static bad_sender_ip (msg, code) {                return new DSN(code, text(msg) || 'Bad sender IP', 550, 7, 1); }
   /** @param {Msg} [msg] @param {Code} [code] */
-  static relaying_denied (msg, code) {              return new DSN(code, msg || 'Relaying denied', 550, 7, 1); }
+  static relaying_denied (msg, code) {              return new DSN(code, text(msg) || 'Relaying denied', 550, 7, 1); }
   /** @param {Msg} [msg] @param {Code} [code] */
   static sec_list_expn_prohibited (msg, code) {     return new DSN(code, msg, 550, 7, 2); }
   /** @param {Msg} [msg] @param {Code} [code] */
@@ -274,11 +277,11 @@ class DSN {
 
   // RFC4954
   /** @param {Msg} [msg] @param {Code} [code] */
-  static auth_succeeded (msg, code) {               return new DSN(code, msg || 'Authentication Succeeded', 235, 7, 0); }
+  static auth_succeeded (msg, code) {               return new DSN(code, text(msg) || 'Authentication Succeeded', 235, 7, 0); }
   /** @param {Msg} [msg] @param {Code} [code] */
   static auth_pass_transition_needed (msg, code) {  return new DSN(code, msg, 432, 7, 12); }
   /** @param {Msg} [msg] @param {Code} [code] */
-  static auth_temp_fail (msg, code) {               return new DSN(code, msg || 'Temporary authentication failure', 454, 7, 0); }
+  static auth_temp_fail (msg, code) {               return new DSN(code, text(msg) || 'Temporary authentication failure', 454, 7, 0); }
   /** @param {Msg} [msg] @param {Code} [code] */
   static auth_too_weak (msg, code) {                return new DSN(code, msg, 534, 7, 9); }
   /** @param {Msg} [msg] @param {Code} [code] */
@@ -286,7 +289,7 @@ class DSN {
   /** @param {Msg} [msg] @param {Code} [code] */
   static auth_exch_too_long (msg, code) {           return new DSN(code, msg, 500, 5, 6)}
   /** @param {Msg} [msg] @param {Code} [code] */
-  static auth_required (msg, code) {                return new DSN(code, msg || 'Authentication required', 530, 7, 0); }
+  static auth_required (msg, code) {                return new DSN(code, text(msg) || 'Authentication required', 530, 7, 0); }
   /** @param {Msg} [msg] @param {Code} [code] */
   static auth_crypt_required (msg, code) {          return new DSN(code, msg, 538, 7, 11); }
 
