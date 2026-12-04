@@ -64,6 +64,10 @@ const enum_status_codes = [
     "Conversion with loss performed",                                  // X.6.4
     "Conversion failed",                                               // X.6.5
     "Message content not available",                                   // X.6.6  RFC 4468
+    "Non-ASCII addresses not permitted for that sender/recipient",     // X.6.7  RFC 6531
+    "UTF-8 string reply is required, but not permitted by the SMTP client", // X.6.8  RFC 6531
+    "UTF-8 header message cannot be transferred to one or more recipients", // X.6.9  RFC 6531
+    "UTF-8 string reply is required, but not permitted by the SMTP client", // X.6.10 RFC 6531, deprecated duplicate of X.6.8
   ],
   [ // X.7.XXX Security or Policy Status        (sec_*)         RFC 3463, 4954, 5248, 6710, 7293, 7372, 7505
     "Other or undefined security status",                              // X.7.0
@@ -94,6 +98,9 @@ const enum_status_codes = [
     "Reverse DNS validation failed",                                   // X.7.25 RFC 7372
     "Multiple authentication checks failed",                           // X.7.26 RFC 7372
     "Sender address has null MX",                                      // X.7.27 RFC 7505
+    "Mail flood detected",                                             // X.7.28 draft-levine-mailbomb-header
+    "ARC validation failure",                                          // X.7.29 RFC 8617
+    "REQUIRETLS support required",                                     // X.7.30 RFC 8689
   ]
 ];
 
@@ -304,6 +311,22 @@ class DSN {
   static sec_rdns_fail (msg, code) {                return new DSN(code, msg, 550, 7, 25); }
   /** @param {Msg} [msg] @param {Code} [code] */
   static sec_multi_auth_fail (msg, code) {          return new DSN(code, msg, 550, 7, 26); }
+
+  // RFC 6531 — SMTPUTF8
+  /** @param {Msg} [msg] @param {Code} [code] */
+  static media_non_ascii_addr (msg, code) {         return new DSN(code, msg, 553, 6, 7); }
+  /** @param {Msg} [msg] @param {Code} [code] */
+  static media_utf8_reply_required (msg, code) {    return new DSN(code, msg, 553, 6, 8); }
+  /** @param {Msg} [msg] @param {Code} [code] */
+  static media_utf8_header_rejected (msg, code) {   return new DSN(code, msg, 550, 6, 9); }
+
+  // RFC 8617 — ARC
+  /** @param {Msg} [msg] @param {Code} [code] */
+  static sec_arc_fail (msg, code) {                 return new DSN(code, msg, 550, 7, 29); }
+
+  // RFC 8689 — REQUIRETLS
+  /** @param {Msg} [msg] @param {Code} [code] */
+  static sec_requiretls_required (msg, code) {      return new DSN(code, msg, 550, 7, 30); }
 }
 
 export { DSN as default, DSN as 'module.exports' }

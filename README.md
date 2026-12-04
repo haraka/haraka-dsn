@@ -519,7 +519,48 @@ The function name is required and maps to the list of defined status codes in RF
   <td align="center">X.7.26</td>
   <td>Multiple authentication checks failed</td>
  </tr>
+ <tr>
+  <td colspan="4"><strong>RFC 6531 — SMTPUTF8</strong></td>
+ </tr>
+ <tr>
+  <td>media_non_ascii_addr</td>
+  <td align="center">553</td>
+  <td align="center">X.6.7</td>
+  <td>Non-ASCII addresses not permitted for that sender/recipient</td>
+ </tr>
+ <tr>
+  <td>media_utf8_reply_required</td>
+  <td align="center">553</td>
+  <td align="center">X.6.8</td>
+  <td>UTF-8 string reply is required, but not permitted by the SMTP client</td>
+ </tr>
+ <tr>
+  <td>media_utf8_header_rejected</td>
+  <td align="center">550</td>
+  <td align="center">X.6.9</td>
+  <td>UTF-8 header message cannot be transferred to one or more recipients</td>
+ </tr>
+ <tr>
+  <td colspan="4"><strong>RFC 8617 — ARC</strong></td>
+ </tr>
+ <tr>
+  <td>sec_arc_fail</td>
+  <td align="center">550</td>
+  <td align="center">X.7.29</td>
+  <td>ARC validation failure</td>
+ </tr>
+ <tr>
+  <td colspan="4"><strong>RFC 8689 — REQUIRETLS</strong></td>
+ </tr>
+ <tr>
+  <td>sec_requiretls_required</td>
+  <td align="center">550</td>
+  <td align="center">X.7.30</td>
+  <td>REQUIRETLS support required</td>
+ </tr>
 </table>
+
+X.7.28 (Mail flood detected) is registered from an Internet-Draft with no associated reply code, so it has no named function: use `DSN.create(code, msg, 7, 28)`.
 
 ### References
 
@@ -529,11 +570,15 @@ The function name is required and maps to the list of defined status codes in RF
 - [RFC 4468](https://www.rfc-editor.org/rfc/rfc4468#section-5) — BURL IMAP
 - [RFC 4954](https://www.rfc-editor.org/rfc/rfc4954#section-6) — SMTP Service Extension for Authentication
 - [RFC 5248](https://www.rfc-editor.org/rfc/rfc5248) — A Registry for SMTP Enhanced Mail System Status Codes
+- [RFC 6531](https://www.rfc-editor.org/rfc/rfc6531) — SMTP Extension for Internationalized Email
 - [RFC 6710](https://www.rfc-editor.org/rfc/rfc6710) — SMTP Extension for Message Transfer Priorities
 - [RFC 7293](https://www.rfc-editor.org/rfc/rfc7293) — The Require-Recipient-Valid-Since Header Field
 - [RFC 7372](https://www.rfc-editor.org/rfc/rfc7372) — Email Authentication Status Codes
 - [RFC 7504](https://www.rfc-editor.org/rfc/rfc7504) — SMTP 521 and 556 Reply Codes
 - [RFC 7505](https://www.rfc-editor.org/rfc/rfc7505) — A "Null MX" Resource Record for Domains That Accept No Mail
+- [RFC 8617](https://www.rfc-editor.org/rfc/rfc8617) — The Authenticated Received Chain (ARC) Protocol
+- [RFC 8689](https://www.rfc-editor.org/rfc/rfc8689) — SMTP Require TLS Option
+- [IANA SMTP Enhanced Status Codes registry](https://www.iana.org/assignments/smtp-enhanced-status-codes/)
 
 <!-- leave these buried at the bottom of the document -->
 

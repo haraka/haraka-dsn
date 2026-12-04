@@ -4,8 +4,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
-### [2.0.1] - 2026-12-04
+### [2.1.0] - 2026-12-04
 
+- feat: add IANA codes X.6.7-10, X.7.28-30
+- feat: SMTPUTF8, ARC and REQUIRETLS helpers
 - fix: empty message array uses the default text
 - fix: reject reply codes longer than 3 digits
 
@@ -97,4 +99,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 [1.2.0]: https://github.com/haraka/haraka-dsn/releases/tag/v1.2.0
 [1.2.1]: https://github.com/haraka/haraka-dsn/releases/tag/v1.2.1
 [2.0.0]: https://github.com/haraka/haraka-dsn/releases/tag/v2.0.0
-[2.0.1]: https://github.com/haraka/haraka-dsn/releases/tag/v2.0.1
+[2.1.0]: https://github.com/haraka/haraka-dsn/releases/tag/v2.1.0

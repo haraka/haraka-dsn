@@ -9,6 +9,16 @@ describe('@haraka/dsn', () => {
     assert.ok(DSN)
   })
 
+  it('has the registry codes added after RFC 7505', () => {
+    assert.equal(DSN.media_non_ascii_addr().toString(), '5.6.7 Non-ASCII addresses not permitted for that sender/recipient')
+    assert.equal(DSN.media_utf8_reply_required().code, 553)
+    assert.equal(DSN.media_utf8_header_rejected().reply, '5.6.9 UTF-8 header message cannot be transferred to one or more recipients')
+    assert.equal(DSN.create(550, undefined, 6, 10).toString(), '5.6.10 UTF-8 string reply is required, but not permitted by the SMTP client')
+    assert.equal(DSN.create(450, undefined, 7, 28).toString(), '4.7.28 Mail flood detected')
+    assert.equal(DSN.sec_arc_fail().toString(), '5.7.29 ARC validation failure')
+    assert.equal(DSN.sec_requiretls_required().toString(), '5.7.30 REQUIRETLS support required')
+  })
+
   it('ignores a reply code longer than three digits', () => {
     assert.equal(DSN.create('5501', 'x').code, 450)
     assert.equal(DSN.create(5501, 'x', 1, 1).toString(), '4.1.1 x')
