@@ -1,7 +1,7 @@
 import { sanitize } from '@haraka/utils'
 
 /** @typedef {string | string[]} Msg reply text; an array makes a multi-line reply */
-/** @typedef {number | string} Code SMTP reply code; ignored unless it starts with 2, 4 or 5 and two digits */
+/** @typedef {number | string} Code SMTP reply code; ignored unless it's three digits starting with 2, 4 or 5 */
 
 // Enhanced Status Codes, see RFCs in README#References
 const enum_status_codes = [
@@ -64,6 +64,10 @@ const enum_status_codes = [
     "Conversion with loss performed",                                  // X.6.4
     "Conversion failed",                                               // X.6.5
     "Message content not available",                                   // X.6.6  RFC 4468
+    "Non-ASCII addresses not permitted for that sender/recipient",     // X.6.7  RFC 6531
+    "UTF-8 string reply is required, but not permitted by the SMTP client", // X.6.8  RFC 6531
+    "UTF-8 header message cannot be transferred to one or more recipients", // X.6.9  RFC 6531
+    "UTF-8 string reply is required, but not permitted by the SMTP client", // X.6.10 RFC 6531, deprecated duplicate of X.6.8
   ],
   [ // X.7.XXX Security or Policy Status        (sec_*)         RFC 3463, 4954, 5248, 6710, 7293, 7372, 7505
     "Other or undefined security status",                              // X.7.0
@@ -94,8 +98,15 @@ const enum_status_codes = [
     "Reverse DNS validation failed",                                   // X.7.25 RFC 7372
     "Multiple authentication checks failed",                           // X.7.26 RFC 7372
     "Sender address has null MX",                                      // X.7.27 RFC 7505
+    "Mail flood detected",                                             // X.7.28 draft-levine-mailbomb-header
+    "ARC validation failure",                                          // X.7.29 RFC 8617
+    "REQUIRETLS support required",                                     // X.7.30 RFC 8689
   ]
 ];
+
+// an empty reply would leave the client waiting
+/** @param {Msg} [msg] */
+const text = (msg) => (Array.isArray(msg) && !msg.length ? undefined : msg)
 
 class DSN {
   /**
@@ -107,8 +118,8 @@ class DSN {
    */
   constructor (code, msg, def, subject, detail) {
     /** @type {Code} */
-    this.code = (/^[245]\d{2}/.exec(code)) ? code : def || 450;
-    this.msg = msg;
+    this.code = (/^[245]\d{2}$/.exec(code)) ? code : def || 450;
+    this.msg = text(msg);
     this.cls = parseInt(String(this.code)[0]);
     this.sub = subject || 0;
     this.det = detail || 0;
@@ -150,7 +161,7 @@ class DSN {
   /** @param {Msg} [msg] @param {Code} [code] */
   static addr_bad_dest_mbox (msg, code) {           return new DSN(code, msg, 550, 1, 1); }
   /** @param {Msg} [msg] @param {Code} [code] */
-  static no_such_user (msg, code) {                 return new DSN(code, msg || 'No such user', 550, 1, 1); }
+  static no_such_user (msg, code) {                 return new DSN(code, text(msg) || 'No such user', 550, 1, 1); }
   /** @param {Msg} [msg] @param {Code} [code] */
   static addr_bad_dest_system (msg, code) {         return new DSN(code, msg, 550, 1, 2); }
   /** @param {Msg} [msg] @param {Code} [code] */
@@ -202,7 +213,7 @@ class DSN {
   /** @param {Msg} [msg] @param {Code} [code] */
   static net_directory_server_failed (msg, code) {  return new DSN(code, msg, 450, 4, 3); }
   /** @param {Msg} [msg] @param {Code} [code] */
-  static temp_resolver_failed (msg, code) {         return new DSN(code, msg || 'Temporary address resolution failure', 450, 4, 3); }
+  static temp_resolver_failed (msg, code) {         return new DSN(code, text(msg) || 'Temporary address resolution failure', 450, 4, 3); }
   /** @param {Msg} [msg] @param {Code} [code] */
   static net_unable_to_route (msg, code) {          return new DSN(code, msg, 550, 4, 4); }
   /** @param {Msg} [msg] @param {Code} [code] */
@@ -210,7 +221,7 @@ class DSN {
   /** @param {Msg} [msg] @param {Code} [code] */
   static net_routing_loop (msg, code) {             return new DSN(code, msg, 550, 4, 6); }
   /** @param {Msg} [msg] @param {Code} [code] */
-  static too_many_hops (msg, code) {                return new DSN(code, msg || 'Too many hops', 550, 4, 6); }
+  static too_many_hops (msg, code) {                return new DSN(code, text(msg) || 'Too many hops', 550, 4, 6); }
   /** @param {Msg} [msg] @param {Code} [code] */
   static net_delivery_time_expired (msg, code) {    return new DSN(code, msg, 550, 4, 7); }
 
@@ -244,13 +255,13 @@ class DSN {
 
   // sec_*
   /** @param {Msg} [msg] @param {Code} [code] */
-  static sec_unspecified (msg, code) {              return new DSN(code, msg || 'Other or undefined security status', 450, 7, 0); }
+  static sec_unspecified (msg, code) {              return new DSN(code, text(msg) || 'Other or undefined security status', 450, 7, 0); }
   /** @param {Msg} [msg] @param {Code} [code] */
   static sec_unauthorized (msg, code) {             return new DSN(code, msg, 550, 7, 1); }
   /** @param {Msg} [msg] @param {Code} [code] */
-  static bad_sender_ip (msg, code) {                return new DSN(code, msg || 'Bad sender IP', 550, 7, 1); }
+  static bad_sender_ip (msg, code) {                return new DSN(code, text(msg) || 'Bad sender IP', 550, 7, 1); }
   /** @param {Msg} [msg] @param {Code} [code] */
-  static relaying_denied (msg, code) {              return new DSN(code, msg || 'Relaying denied', 550, 7, 1); }
+  static relaying_denied (msg, code) {              return new DSN(code, text(msg) || 'Relaying denied', 550, 7, 1); }
   /** @param {Msg} [msg] @param {Code} [code] */
   static sec_list_expn_prohibited (msg, code) {     return new DSN(code, msg, 550, 7, 2); }
   /** @param {Msg} [msg] @param {Code} [code] */
@@ -266,11 +277,11 @@ class DSN {
 
   // RFC4954
   /** @param {Msg} [msg] @param {Code} [code] */
-  static auth_succeeded (msg, code) {               return new DSN(code, msg || 'Authentication Succeeded', 235, 7, 0); }
+  static auth_succeeded (msg, code) {               return new DSN(code, text(msg) || 'Authentication Succeeded', 235, 7, 0); }
   /** @param {Msg} [msg] @param {Code} [code] */
   static auth_pass_transition_needed (msg, code) {  return new DSN(code, msg, 432, 7, 12); }
   /** @param {Msg} [msg] @param {Code} [code] */
-  static auth_temp_fail (msg, code) {               return new DSN(code, msg || 'Temporary authentication failure', 454, 7, 0); }
+  static auth_temp_fail (msg, code) {               return new DSN(code, text(msg) || 'Temporary authentication failure', 454, 7, 0); }
   /** @param {Msg} [msg] @param {Code} [code] */
   static auth_too_weak (msg, code) {                return new DSN(code, msg, 534, 7, 9); }
   /** @param {Msg} [msg] @param {Code} [code] */
@@ -278,7 +289,7 @@ class DSN {
   /** @param {Msg} [msg] @param {Code} [code] */
   static auth_exch_too_long (msg, code) {           return new DSN(code, msg, 500, 5, 6)}
   /** @param {Msg} [msg] @param {Code} [code] */
-  static auth_required (msg, code) {                return new DSN(code, msg || 'Authentication required', 530, 7, 0); }
+  static auth_required (msg, code) {                return new DSN(code, text(msg) || 'Authentication required', 530, 7, 0); }
   /** @param {Msg} [msg] @param {Code} [code] */
   static auth_crypt_required (msg, code) {          return new DSN(code, msg, 538, 7, 11); }
 
@@ -303,6 +314,22 @@ class DSN {
   static sec_rdns_fail (msg, code) {                return new DSN(code, msg, 550, 7, 25); }
   /** @param {Msg} [msg] @param {Code} [code] */
   static sec_multi_auth_fail (msg, code) {          return new DSN(code, msg, 550, 7, 26); }
+
+  // RFC 6531 — SMTPUTF8
+  /** @param {Msg} [msg] @param {Code} [code] */
+  static media_non_ascii_addr (msg, code) {         return new DSN(code, msg, 553, 6, 7); }
+  /** @param {Msg} [msg] @param {Code} [code] */
+  static media_utf8_reply_required (msg, code) {    return new DSN(code, msg, 553, 6, 8); }
+  /** @param {Msg} [msg] @param {Code} [code] */
+  static media_utf8_header_rejected (msg, code) {   return new DSN(code, msg, 550, 6, 9); }
+
+  // RFC 8617 — ARC
+  /** @param {Msg} [msg] @param {Code} [code] */
+  static sec_arc_fail (msg, code) {                 return new DSN(code, msg, 550, 7, 29); }
+
+  // RFC 8689 — REQUIRETLS
+  /** @param {Msg} [msg] @param {Code} [code] */
+  static sec_requiretls_required (msg, code) {      return new DSN(code, msg, 550, 7, 30); }
 }
 
 export { DSN as default, DSN as 'module.exports' }
