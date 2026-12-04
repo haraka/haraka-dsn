@@ -17,10 +17,8 @@ The DSN module provides named helper functions for the most common status condit
 Load the DSN module by adding the following line to the top of your plugin:
 
 ```js
-const DSN = require('@haraka/dsn')
+import DSN from '@haraka/dsn'
 ```
-
-In an ES module, `import DSN from '@haraka/dsn'`.
 
 Then instead of:
 
