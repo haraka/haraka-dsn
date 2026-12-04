@@ -106,6 +106,7 @@ class DSN {
    * @param {number} [detail] X.X.<detail>
    */
   constructor (code, msg, def, subject, detail) {
+    /** @type {Code} */
     this.code = (/^[245]\d{2}/.exec(code)) ? code : def || 450;
     this.msg = msg;
     this.cls = parseInt(String(this.code)[0]);
